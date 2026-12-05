@@ -15,7 +15,7 @@ Do not make changes yet.
 ```md
 I want to add [feature].
 
-Start by reading the relevant files and any relevant spec in `docs/specs/`, then propose a short implementation plan.
+Start by reading the relevant files and any relevant spec in `info/specs/`, then propose a short implementation plan.
 Call out which files you expect to change, how you will verify the result, and any risks.
 Do not edit code yet.
 ```

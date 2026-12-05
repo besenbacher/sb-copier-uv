@@ -12,10 +12,6 @@ The generated project has this structure:
 │   └── 📄 ruff.toml -------------- #
 ├── 📄 CONTRIBUTING.md ------------ #
 ├── 📁 docs ----------------------- # documentation pages
-│   ├── 📄 changelog.md ----------- #
-│   ├── 📄 code_of_conduct.md ----- #
-│   ├── 📄 contributing.md -------- #
-│   ├── 📄 credits.md ------------- #
 │   ├── 📁 css -------------------- # extra CSS files
 │   │   └── 📄 apidocs.css -------- #
 │   ├── 📄 index.md --------------- #
@@ -27,7 +23,6 @@ The generated project has this structure:
 ├── 📄 zensical.toml -------------- # docs configuration
 ├── 📄 README.md ------------------ #
 ├── 📁 scripts -------------------- # helper scripts
-│   ├── 📄 gen_credits.py --------- # script to generate credits
 │   ├── 📄 gen_ref_nav.py --------- # script to generate code reference nav
 │   └── 📄 make ------------------- # a convenience script to run tasks
 ├── 📁 src ------------------------ # the source code directory
@@ -64,7 +59,7 @@ By default it is set to active versions of Python (non-EOL, in development).
 
 ## Initialize Git Repository
 
-This project uses dynamic versioning based on Git tags. Initialize your project as a Git repository:
+The project version is static: it is written in `pyproject.toml` and changed with `uv version` (or `make release`). Initialize your project as a Git repository:
 
 ```
 git init .
@@ -429,7 +424,8 @@ For example, if after running `make changelog`, the diff shows a new `0.5.1` ent
 
 The `release` action does several things, in this order:
 
-- Stage the changelog file (`CHANGELOG.md`)
+- Set the version in `pyproject.toml` with `uv version` (`version` can also be a bump kind such as `minor`), which also updates `uv.lock`
+- Stage `pyproject.toml`, `uv.lock` and the changelog file (`CHANGELOG.md`)
 - Commit the changes with a message like `chore: Prepare release 0.5.1`
 - Tag the commit with that version
 - Push the commits

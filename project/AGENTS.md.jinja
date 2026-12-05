@@ -1,0 +1,78 @@
+# AGENTS
+
+## Project
+
+**{{ project_name }}**: {{ project_description }}
+
+- Code: `src/{{ python_package_import_name }}/` (imported as `{{ python_package_import_name }}`, installed as `{{ python_package_distribution_name }}`)
+{%- if python_package_command_line_name %}
+- Command-line tool: `{{ python_package_command_line_name }}`
+{%- endif %}
+
+<!-- Fill in what an agent can't work out from the code, and delete the lines that don't apply. -->
+- Input and output formats: TODO
+- Conventions: TODO (for example 0- or 1-based coordinates, reference genome, units)
+- Test data: TODO (where it is and how it was made)
+
+## Core rules
+
+- Always use first-principles thinking, grounding your decisions on what actually makes sense.
+- Unit test all logic with **mentally derived** expectations. Do not compute expectations or get them from failing test reports. Unit tests only work when they are based on the INTENDED behavior, not the observed. We care about correct logic, not green tests.
+- When tests fail, analyze whether it's due to a code bug or stale/wrong tests. Always prioritize finding bugs, as the point of testing is to catch wrong code.
+- Consider the public contracts (command-line options, public functions, file formats) before substantial changes. Ask when a requested change would break one of them.
+- Make a short plan before multi-file or unclear work.
+- Keep diffs focused on the task.
+- Use type hints in new and modified Python code.
+- Don't use jargon. Keep communication clear, humanly understandable, and completely honest. If I'm wrong, you should stop and tell me why you think so.
+- Add plenty of comments and docstrings in the code. These are for me, collaborators and external users reviewing the code, so keep it humanly understandable - no dev jargon to sound smart or to be too concise.
+
+## Structure
+
+- `README.md`: User-facing explanation/guide. This is ONLY for communicating with users.
+- `src/{{ python_package_import_name }}/`: application code
+- `tests/`: automated tests
+- `docs/`: documentation website built with Zensical. Everything in it is published, so keep working notes in `info/`.
+- `info/`: specs, plans, research, resources, testing guidance and review guidance (not published)
+- `config/`: settings for pytest, coverage, ruff, ty and git-changelog. Change tool settings here, not in `pyproject.toml`.
+- `pyproject.toml` and `uv.lock`: package metadata, version and dependencies
+- `duties.py`, `scripts/make.py`, `Makefile`: development tasks (`make help` lists them)
+
+## Commands
+
+Run these from the project root after `uv sync`. They use the settings in `config/`: plain `pytest`, `ruff` or `ty` without those settings check something different.
+
+- Tests: `uv run duty test` (all tests, with the same settings as `make test`)
+- Tests in one file: `uv run pytest -c config/pytest.ini tests/test_<name>.py`
+- Lint the files you changed: `uv run ruff check --config config/ruff.toml <files>`
+- Format the files you changed: `uv run ruff format --config config/ruff.toml <files>`
+- Types: `uv run duty check-types`
+- Docs: `uv run duty check-docs`
+- Every supported Python version: `make setup` once, then `make test`
+
+After code changes, run the tests, and lint and format the files you changed. Older code can have many existing lint findings: leave them alone in code you didn't touch, so the diff stays focused.
+
+## Dependencies and version
+
+- Add runtime dependencies with `uv add <package>`, and tools needed only for tests with `uv add --group ci <package>`. Never `pip install` into the environment. Commit `pyproject.toml` and `uv.lock` together.
+- The version is written in `pyproject.toml` and changed with `uv version` (`make release` does this when releasing). Don't write it anywhere else: the code reads it from the installed package.
+
+## Commits
+
+If you make commits, start the message with a type such as `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:` or `chore:`. The changelog is generated from these messages.
+
+## Done
+
+- The requested change is implemented.
+- Relevant checks pass, or failures are explained clearly.
+- Important follow-up risks are called out.
+
+## References
+
+Read these when the task calls for them:
+
+- `info/specs/README.md`: before writing or changing a spec (start new ones from `info/specs/SPEC_TEMPLATE.md`)
+- `info/plans/README.md`: for multi-step work; use `info/plans/HANDOVER_TEMPLATE.md` when leaving work unfinished
+- `info/research/README.md`: for research write-ups
+- `info/resources/README.md`: for background documents such as articles and file format specifications
+- `info/TESTING.md`: before writing or changing tests
+- `info/CODE_REVIEW.md`: when asked to review code

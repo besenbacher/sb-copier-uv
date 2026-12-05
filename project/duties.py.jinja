@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -171,12 +172,20 @@ def publish(ctx: Context) -> None:
 def release(ctx: Context, version: str = "") -> None:
     """Release a new Python package.
 
+    The version is set in `pyproject.toml` with `uv version` (which also updates `uv.lock`).
+
     Parameters:
-        version: The new version number to use.
+        version: The new version number (`x.y.z`), or a bump kind (`major`, `minor`, `patch`, ...).
     """
     if not (version := (version or input("> Version to release: ")).strip()):
         ctx.run("false", title="A version must be provided")
-    ctx.run("git add pyproject.toml CHANGELOG.md", title="Staging files", pty=PTY)
+    if version in {"major", "minor", "patch", "stable", "alpha", "beta", "rc", "post", "dev"}:
+        ctx.run(["uv", "version", "--bump", version], title=f"Bumping {version} version", pty=PTY)
+        version = subprocess.check_output(["uv", "version", "--short"], text=True).strip()  # noqa: S607
+    else:
+        ctx.run(["uv", "version", version], title=f"Setting version to {version}", pty=PTY)
+    staged = [file for file in ("pyproject.toml", "uv.lock", "CHANGELOG.md") if Path(file).exists()]
+    ctx.run(["git", "add", *staged], title="Staging files", pty=PTY)
     ctx.run(["git", "commit", "-m", f"chore: Prepare release {version}"], title="Committing changes", pty=PTY)
     ctx.run(f"git tag -m '' -a {version}", title="Tagging commit", pty=PTY)
     {%- if not testing %}

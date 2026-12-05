@@ -24,6 +24,39 @@ uv tool install {{ python_package_distribution_name }}
 
 {%- endif %}
 
+
+
+## Development
+
+For development we use [uv](https://docs.astral.sh/uv/) to handle dependencies. Clone the repository and install the project with all its dependencies in a virtual environment (`.venv`):
+
+```bash
+git clone https://{{ repository_provider }}/{{ repository_namespace }}/{{ repository_name }}.git
+cd {{ repository_name }}
+uv sync
+```
+
+The code is installed in editable mode, so changes take effect without reinstalling.
+{%- if python_package_command_line_name %} To run the tool in this environment:
+
+```bash
+uv run {{ python_package_command_line_name }} -h
+```
+{%- endif %}
+
+Run the tests with `make test`, and add a dependency (here numpy) with `uv add numpy`.
+
+The version number is set in `pyproject.toml`. To make a new version, bump it with `uv version` (which also updates `uv.lock`), commit, and tag the commit:
+
+```bash
+uv version --bump minor    # or --bump patch / --bump major
+git commit -am "chore: version $(uv version --short)"
+git tag $(uv version --short)
+git push && git push --tags
+```
+
+`make release` does the same in one step (it asks for the new version or a bump kind such as `minor`), then also builds, publishes and deploys the docs.
+
 {%- if author_username == "pawamoy" %}
 
 ## Sponsors

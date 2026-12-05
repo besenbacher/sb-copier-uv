@@ -11,16 +11,9 @@ extra_javascript = ["js/feedback.js"]
 nav = [
   { "Home" = [
     { "Overview" = "index.md" },
-    { "Changelog" = "changelog.md" },
-    { "Credits" = "credits.md" },
     { "License" = "license.md" },
   ] },
   { "API reference" = "reference/api.md" },
-  { "Development" = [
-    { "Contributing" = "contributing.md" },
-    { "Code of Conduct" = "code_of_conduct.md" },
-    {#- TODO: Add coverage report again when Zensical supports it. #}
-  ] },
 {%- if author_username == "pawamoy" %}
   { "Author's website" = "https://pawamoy.github.io" },
 {%- endif %}
@@ -94,14 +87,6 @@ icon = "fontawesome/brands/mastodon"
 link = "https://fosstodon.org/@{{ author_username }}"
 
 {% endif -%}
-[[project.extra.social]]
-icon = "fontawesome/brands/twitter"
-link = "https://twitter.com/pawamoy"
-
-[[project.extra.social]]
-icon = "fontawesome/brands/gitter"
-link = "https://gitter.im/{{ repository_name }}/community"
-
 [[project.extra.social]]
 icon = "fontawesome/brands/python"
 link = "https://pypi.org/project/{{ python_package_distribution_name }}/"

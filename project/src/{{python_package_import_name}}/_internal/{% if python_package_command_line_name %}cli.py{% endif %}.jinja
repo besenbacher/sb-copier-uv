@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 from typing import Any
 
 from {{ python_package_import_name }}._internal import debug
@@ -36,9 +37,7 @@ def get_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="{{ python_package_command_line_name }}")
     parser.add_argument("-V", "--version", action="version", version=f"%(prog)s {debug._get_version()}")
     parser.add_argument("--debug-info", action=_DebugInfo, help="Print debug information.")
-    parser.add_argument(
-        '-o', '--output', type=argparse.FileType('w'), default='-', metavar='PATH',
-        help="Output file (default: standard output)")
+    parser.add_argument("-o", "--output", default="-", metavar="PATH", help="Output file (default: standard output).")
 
     return parser
 
@@ -56,5 +55,10 @@ def main(args: list[str] | None = None) -> int:
     """
     parser = get_parser()
     opts = parser.parse_args(args=args)
-    print(opts)
+    # The output file is opened here instead of with `argparse.FileType`, which is deprecated since Python 3.14.
+    if opts.output == "-":
+        print(opts)
+    else:
+        with Path(opts.output).open("w", encoding="utf-8") as output:
+            print(opts, file=output)
     return 0
